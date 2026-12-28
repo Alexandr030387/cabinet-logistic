@@ -64,6 +64,10 @@ const tabs = [
   { id: "fleet", label: "Crew & Fleet", icon: Users },
 ];
 
+function demoJobsForDate(date: string): Job[] {
+  return initialJobs.map((job) => ({ ...job, scheduledDate: date }));
+}
+
 function Pick({
   value,
   onChange,
@@ -135,7 +139,7 @@ export function DispatchDashboard({
     ? search.date
     : DEMO_DATE;
 
-  const [jobs, setJobs] = useState<Job[]>(initialJobs);
+  const [jobs, setJobs] = useState<Job[]>(() => demoJobsForDate(date));
   const [trucks, setTrucks] = useState<Truck[]>(initialTrucks);
   const [newOpen, setNewOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -152,10 +156,7 @@ export function DispatchDashboard({
 
     fetch(`/api/dispatch?date=${encodeURIComponent(date)}`)
       .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(await response.text());
-        }
-
+        if (!response.ok) throw new Error(await response.text());
         return response.json() as Promise<{ jobs: Job[]; trucks: Truck[] }>;
       })
       .then((data) => {
@@ -167,10 +168,10 @@ export function DispatchDashboard({
       .catch((error) => {
         if (cancelled) return;
         console.error(error);
-        setJobs(initialJobs);
+        setJobs(demoJobsForDate(date));
         setTrucks(initialTrucks);
         setLoadedDate(date);
-        setNotice("Database unavailable. Showing local demo data.");
+        setNotice("SQLite unavailable. Showing local demo data.");
       });
 
     return () => {
@@ -188,7 +189,7 @@ export function DispatchDashboard({
         body: JSON.stringify({ jobs, trucks }),
       }).catch((error) => {
         console.error(error);
-        setNotice("Changes could not be saved to PostgreSQL.");
+        setNotice("Changes could not be saved to SQLite.");
       });
     }, 300);
 

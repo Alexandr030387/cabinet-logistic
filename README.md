@@ -2,29 +2,29 @@
 
 ## Development
 
-Prerequisites: Node.js, npm, and Docker Desktop.
+Prerequisite: Node.js 22 or newer and npm.
 
 ```sh
 npm install
 npm run dev
 ```
 
-`npm run dev` starts PostgreSQL and Redis with Docker Compose, then starts Vite. The app is available at `http://localhost:3000` unless Vite selects another port.
+`npm run dev` starts Vite and initializes a local SQLite database. The app is available at `http://localhost:3000`.
 
 ## Commands
 
-- `npm run dev` — start PostgreSQL, Redis, and the development app
-- `npm start` — start the same infrastructure and development app
-- `npm run build` — start PostgreSQL and Redis, then create a production build
+- `npm run dev` — start the development app
+- `npm start` — start the development app
+- `npm run build` — create a production build
 - `npm test` — run the test suite
 
-## Data services
+## Data
 
-PostgreSQL stores dispatch jobs and truck state. Redis caches dispatch reads for 60 seconds and PostgreSQL remains the source of truth.
+The app uses a file-backed SQLite database shared by the scheduler and installer views. Dispatch changes persist across reloads in `data/cabinet-logistic.sqlite`.
 
-Default local connection values:
+Set `SQLITE_PATH` to store the database elsewhere:
 
-- PostgreSQL: `postgresql://logistic:logistic@127.0.0.1:5433/logistic`
-- Redis: `redis://127.0.0.1:6380`
-
-Copy `.env.example` to `.env` to override `DATABASE_URL` or `REDIS_URL`.
+```powershell
+$env:SQLITE_PATH = "C:\data\cabinet-logistic.sqlite"
+npm run dev
+```

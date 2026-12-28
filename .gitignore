@@ -19,6 +19,10 @@ dist-ssr
 .env.*
 !.env.example
 
+# Local SQLite database
+data/*.sqlite
+data/*.sqlite-*
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
